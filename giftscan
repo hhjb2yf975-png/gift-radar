@@ -1,0 +1,39 @@
+
+import os
+import telebot
+from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
+
+TOKEN = os.getenv("BOT_TOKEN")
+
+bot = telebot.TeleBot(TOKEN)
+
+@bot.message_handler(commands=['start'])
+def start(message):
+    keyboard = InlineKeyboardMarkup(row_width=2)
+    keyboard.add(
+        InlineKeyboardButton("🎁 Пошук подарунків", callback_data="search"),
+        InlineKeyboardButton("📊 Аналіз цін", callback_data="prices"),
+        InlineKeyboardButton("🔔 Сповіщення", callback_data="alerts"),
+        InlineKeyboardButton("⭐ Обране", callback_data="favorites")
+    )
+
+    bot.send_message(
+        message.chat.id,
+        "🔵 GIFT RADAR\n\nВітаю! Обирай потрібний розділ:",
+        reply_markup=keyboard
+    )
+
+@bot.callback_query_handler(func=lambda call: True)
+def callbacks(call):
+    messages = {
+        "search": "🎁 Пошук подарунків\n\nСкоро тут буде пошук MRKT, Portals і Getgems.",
+        "prices": "📊 Аналіз цін\n\nТут з'явиться Floor та медіана продажів за 24 години і 7 днів.",
+        "alerts": "🔔 Сповіщення\n\nТут будуть повідомлення про вигідні лістинги.",
+        "favorites": "⭐ Обране\n\nТут будуть збережені подарунки."
+    }
+
+    bot.answer_callback_query(call.id)
+    bot.send_message(call.message.chat.id, messages.get(call.data, "Невідомий розділ."))
+
+print("Gift Radar запущено!")
+bot.infinity_polling()
